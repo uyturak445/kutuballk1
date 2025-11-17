@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>� KUTUBALL ⚽ - Multiplayer</title>
+    <!-- Favicon için data URL (404 önlemek için) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Connection Status -->
+    <div id="connection-status" class="connection-status"></div>
+    
+    <!-- Sağda Sabit Oda Listesi Panel -->
+    <div id="rooms-sidebar" class="rooms-sidebar">
+        <div class="sidebar-header">
+            <h3>🏠 Aktif Odalar</h3>
+            <div class="sidebar-stats">
+                <span id="sidebar-room-count">0</span> Oda
+            </div>
+        </div>
+        <div id="sidebar-rooms-list" class="sidebar-rooms-list">
+            <div class="empty-rooms-sidebar">
+                <p>😿 Henüz oda yok</p>
+                <p style="font-size: 12px; color: #999;">Oda oluştur!</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Ana Menü -->
+    <div id="main-menu" class="menu-container">
+        <div class="menu-content">
+            <div class="game-title">
+                <h1>� KUTUBALL ⚽</h1>
+                <p class="subtitle">Multiplayer Edition</p>
+            </div>
+            
+            <div class="menu-buttons">
+                <input type="text" id="player-name" placeholder="İsmini Gir (zorunlu)" maxlength="15" required>
+                <button class="btn btn-primary" id="create-room-btn">🏠 Oda Oluştur</button>
+                <button class="btn btn-secondary" id="play-local">🎮 Lokal Oyna (2 Oyuncu)</button>
+                <button class="btn btn-info" id="show-controls">❓ Kontroller</button>
+            </div>
+
+            <div class="game-stats">
+                <div class="stat-item">
+                    <span class="stat-icon">🏠</span>
+                    <span id="active-rooms">0</span>
+                    <span>Aktif Oda</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">👥</span>
+                    <span id="online-players">0</span>
+                    <span>Online</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Oda Oluşturma Modal -->
+    <div id="create-room-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-modal" id="close-create-room">&times;</span>
+            <h2>🏠 Yeni Oda Oluştur</h2>
+            <div class="room-form">
+                <input type="text" id="room-name-input" placeholder="Oda Adı" maxlength="20">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="private-room-checkbox">
+                    Özel Oda (Şifreli)
+                </label>
+                <input type="password" id="room-password-input" placeholder="Şifre (opsiyonel)" maxlength="20" style="display: none;">
+                <button class="btn btn-primary" id="confirm-create-room">Oda Oluştur</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Odalar Listesi -->
+    <div id="rooms-list-screen" class="menu-container" style="display: none;">
+        <div class="menu-content rooms-list-content">
+            <h2>🏠 Aktif Odalar</h2>
+            <div id="rooms-container" class="rooms-container">
+                <!-- Odalar buraya eklenecek -->
+            </div>
+            <button class="btn btn-secondary" id="back-to-menu">⬅️ Ana Menüye Dön</button>
+        </div>
+    </div>
+
+    <!-- Lobby Ekranı (Haxball Tarzı) -->
+    <div id="lobby-screen" class="menu-container" style="display: none;">
+        <div class="menu-content lobby-content">
+            <div class="lobby-header">
+                <h2 id="lobby-room-name">🏠 Oda Adı</h2>
+                <span class="lobby-status" id="lobby-status">⏳ Bekliyor</span>
+            </div>
+            
+            <div class="lobby-main">
+                <!-- Oyuncu Listesi -->
+                <div class="lobby-section">
+                    <h3>👥 Oyuncular (<span id="lobby-player-count">0</span>/2)</h3>
+                    <div id="lobby-players-list" class="players-list">
+                        <!-- Oyuncular buraya eklenecek -->
+                    </div>
+                </div>
+                
+                <!-- Chat (Basit) -->
+                <div class="lobby-section">
+                    <h3>💬 Bildirimler</h3>
+                    <div id="lobby-chat" class="lobby-chat">
+                        <div class="chat-message system">Odaya hoş geldiniz!</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="lobby-actions">
+                <button class="btn btn-primary btn-large" id="start-game-btn" style="display: none;">
+                    ▶️ OYUNU BAŞLAT
+                </button>
+                <button class="btn btn-danger" id="close-room-btn" style="display: none;">
+                    🗑️ ODAYI KAPAT
+                </button>
+                <button class="btn btn-secondary" id="leave-lobby-btn">
+                    🚪 Odadan Ayrıl
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kontroller Modal -->
+    <div id="controls-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>🎮 KUTUBALL Kontrolleri</h2>
+            <div class="controls-grid">
+                <div class="control-section">
+                    <h3>🔵 Mavi Kutu</h3>
+                    <div class="control-item"><kbd>W</kbd> - İleri</div>
+                    <div class="control-item"><kbd>S</kbd> - Geri</div>
+                    <div class="control-item"><kbd>A</kbd> - Sol</div>
+                    <div class="control-item"><kbd>D</kbd> - Sağ</div>
+                </div>
+                <div class="control-section">
+                    <h3>🔴 Kırmızı Kutu</h3>
+                    <div class="control-item"><kbd>↑</kbd> - İleri</div>
+                    <div class="control-item"><kbd>↓</kbd> - Geri</div>
+                    <div class="control-item"><kbd>←</kbd> - Sol</div>
+                    <div class="control-item"><kbd>→</kbd> - Sağ</div>
+                </div>
+            </div>
+            <div class="control-tips">
+                <p>💡 <strong>İpucu:</strong> Topa hızlıca çarparak daha güçlü vuruşlar yapabilirsin!</p>
+                <p>⚽ İlk 3 golü atan takım kazanır!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Oyun HUD -->
+    <div id="game-hud" style="display: none;">
+        <div class="hud-top">
+            <div class="score-board">
+                <div class="team-score blue-team">
+                    <span class="team-icon">�</span>
+                    <div class="player-name" id="blue-name">Mavi Kutu</div>
+                    <span class="score" id="blue-score">0</span>
+                </div>
+                <div class="timer" id="timer">--:--</div>
+                <div class="team-score red-team">
+                    <span class="score" id="red-score">0</span>
+                    <div class="player-name" id="red-name">Kırmızı Kutu</div>
+                    <span class="team-icon">�</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hud-bottom">
+            <div class="player-info" id="player-info">
+                <span id="your-team"></span>
+            </div>
+            <button class="btn-small btn-pause" id="pause-btn">⏸️</button>
+        </div>
+
+        <!-- Gol Animasyonu -->
+        <div id="goal-animation" class="goal-overlay" style="display: none;">
+            <div class="goal-content">
+                <h1 class="goal-text">⚽ GOL! ⚽</h1>
+                <p class="goal-team"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pause Menü -->
+    <div id="pause-menu" class="menu-container" style="display: none;">
+        <div class="menu-content">
+            <h2>⏸️ Oyun Duraklatıldı</h2>
+            <div class="menu-buttons">
+                <button class="btn btn-primary" id="resume-btn">▶️ Devam Et</button>
+                <button class="btn btn-secondary" id="quit-btn">🚪 Ana Menüye Dön</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Socket.IO - Local server (module'dan önce yüklenmeli) -->
+    <script src="/socket.io/socket.io.js"></script>
+    
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module" src="game.js"></script>
+</body>
+</html>
